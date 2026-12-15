@@ -88,6 +88,12 @@ for m in re.finditer(r'target=["\']_blank["\']', html, re.I):
     etiqueta = html[ini:html.find('>', m.end()) + 1]
     if 'noopener' not in etiqueta:
         err('index.html: enlace target="_blank" sin rel="noopener"')
+# Cloudflare oculta los correos y los restaura con un script que la CSP (Trusted Types) bloquea:
+# cada enlace de correo debe ir entre <!--email_off--> y <!--/email_off--> para que se vea tal cual.
+for m in re.finditer(r'<a\b[^>]*href=["\']mailto:', html, re.I):
+    antes = html[:m.start()]
+    if antes.rfind('<!--email_off-->') <= antes.rfind('<!--/email_off-->'):
+        err('index.html: hay un enlace de correo fuera de <!--email_off--> … <!--/email_off--> (se vería como "[email protected]")')
 # recursos locales referenciados
 for m in re.finditer(r'(?:src|href)=["\'](assets/[^"\'#?]+)', html):
     if not os.path.exists(os.path.join(RAIZ, m.group(1))):
