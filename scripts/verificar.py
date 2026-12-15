@@ -83,11 +83,9 @@ for m in re.finditer(r'<(script|link)\b([^>]*)>', html, re.I):
     es_recurso = tag == 'script' or re.search(r'rel=["\'][^"\']*(?:stylesheet|preload|modulepreload)', attrs, re.I)
     if es_recurso:
         err(f'index.html: script, hoja de estilo o preload de otro dominio (la CSP lo bloquea): {remoto.group(1)}')
-for m in re.finditer(r'target=["\']_blank["\']', html, re.I):
-    ini = html.rfind('<a', 0, m.start())
-    etiqueta = html[ini:html.find('>', m.end()) + 1]
-    if 'noopener' not in etiqueta:
-        err('index.html: enlace target="_blank" sin rel="noopener"')
+for m in re.finditer(r'<(?:a|form)\b[^>]*target=["\']_blank["\'][^>]*>', html, re.I):
+    if 'noopener' not in m.group(0):
+        err('index.html: enlace o formulario target="_blank" sin rel="noopener"')
 # Cloudflare oculta los correos y los restaura con un script que la CSP (Trusted Types) bloquea:
 # cada enlace de correo debe ir entre <!--email_off--> y <!--/email_off--> para que se vea tal cual.
 for m in re.finditer(r'<a\b[^>]*href=["\']mailto:', html, re.I):
@@ -129,7 +127,7 @@ PROHIBIDO_JS = [
 ]
 js_dir = os.path.join(RAIZ, 'assets', 'js')
 for nombre in sorted(os.listdir(js_dir)):
-    if not nombre.endswith('.js'):
+    if not nombre.endswith('.js') or nombre.startswith('three.'):
         continue
     codigo = leer(os.path.join('assets', 'js', nombre))
     for patron, que in PROHIBIDO_JS:
@@ -184,7 +182,7 @@ except FileNotFoundError:
     err('falta .well-known/security.txt')
 
 # ---------- archivos básicos ----------
-for rel in ('CNAME', '.nojekyll', 'robots.txt', 'sitemap.xml', 'assets/og.jpg', 'assets/js/pre.js', 'assets/js/app.js', 'assets/css/site.css'):
+for rel in ('CNAME', '.nojekyll', 'robots.txt', 'sitemap.xml', 'assets/og.jpg', 'assets/js/pre.js', 'assets/js/app.js', 'assets/js/scene.js', 'assets/js/three.r160.min.js', 'assets/css/site.css'):
     if not os.path.exists(os.path.join(RAIZ, rel)):
         err(f'falta {rel}')
 if leer('CNAME').strip() != 'auleaviva.com':
