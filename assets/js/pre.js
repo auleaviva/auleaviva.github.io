@@ -1,0 +1,6 @@
+/* ================================================================
+   AULEA VIVA · auleaviva.com
+   Una marca de Grupo Empresarial Guerrero Herrera S.A.S.
+================================================================= */
+/* Marca que hay JavaScript antes de pintar, para las animaciones de entrada */
+document.documentElement.classList.add('js');

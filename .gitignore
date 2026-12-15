@@ -1,0 +1,8 @@
+# Nunca versionar secretos ni archivos locales
+.env
+.env.*
+*.pem
+*.key
+*.p12
+node_modules/
+.DS_Store
