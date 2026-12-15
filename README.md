@@ -36,6 +36,7 @@ Reglas que la verificación exige (si se rompen, el cambio no pasa):
 - **Nada de estilos ni scripts dentro del HTML.** Ni `<style>`, ni `style="…"`, ni `<script>` con código, ni `onclick="…"`. Los estilos van en `assets/css/site.css` y el código en `assets/js/`.
 - **Nada de recursos de otros dominios** (tipografías, librerías, imágenes). Todo se sirve desde `auleaviva.com`. La única excepción es la analítica de Cloudflare, que la añade Cloudflare.
 - El JavaScript no usa `innerHTML`, `eval` ni guarda datos en el navegador.
+- **Los correos van entre `<!--email_off-->` y `<!--/email_off-->`.** Cloudflare oculta los correos y los restaura con un script que esta política de seguridad bloquea; sin esas marcas el correo se ve como `[email protected]`.
 - Al cambiar `site.css`, `pre.js` o `app.js`, subir el número de `?v=1` en `index.html` (por ejemplo a `?v=2`) para que los visitantes reciban la versión nueva de inmediato.
 
 ## Publicación
