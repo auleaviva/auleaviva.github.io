@@ -1,68 +1,85 @@
-# Aulea Viva | Calidad Académica Virtual
+# Aulea Viva — Gestión y calidad de aulas virtuales
 
-Sitio web oficial de **Aulea Viva**, consultoría especializada en calidad académica para educación virtual universitaria en Colombia.
+Sitio de **Aulea Viva**, una marca de **Grupo Empresarial Guerrero Herrera S.A.S.** · [auleaviva.com](https://auleaviva.com/) · Bucaramanga.
 
-🌐 **Sitio en vivo:** [auleaviva.com](https://auleaviva.com)
+Diseño y desarrollo: Grupo Empresarial Guerrero Herrera (GEGH).
 
----
-
-## 📋 Estructura del proyecto
+## Archivos
 
 ```
-auleaviva-web/
-├── index.html          ← Página principal (estructura HTML)
-├── script.js           ← Toda la lógica (3D, chatbot, animaciones)
-├── CNAME               ← Conecta el dominio auleaviva.com con GitHub Pages
-├── README.md           ← Este archivo
-└── assets/
-    └── favicon.svg     ← Icono de la pestaña del navegador
+index.html                  Contenido de la página (solo HTML: sin estilos ni scripts dentro)
+assets/css/site.css         Todos los estilos y las tipografías (@font-face)
+assets/js/pre.js            Marca que hay JavaScript antes de pintar (animaciones de entrada)
+assets/js/app.js            Portada de entrada, sonido ambiente, animaciones y formulario de la checklist
+assets/fonts/               Fraunces e Inter servidas desde el propio dominio (licencia OFL incluida)
+assets/og.jpg               Imagen que aparece al compartir el enlace (1200 × 630)
+robots.txt · sitemap.xml    Para buscadores
+.well-known/security.txt    A quién avisar si alguien encuentra un fallo de seguridad
+SECURITY.md                 Política de seguridad
+scripts/verificar.py        Verificación automática (corre en GitHub Actions en cada cambio)
+CNAME                       Conecta el dominio auleaviva.com con GitHub Pages
+.nojekyll                   Hace que GitHub Pages publique también la carpeta .well-known
 ```
 
----
+## Dónde tocar
 
-## ✏️ Cómo editar la página
+| Para cambiar… | Archivo |
+| --- | --- |
+| Textos, servicios, método, datos de contacto | `index.html` |
+| Colores, tamaños, espaciados | `assets/css/site.css` (los colores están arriba, en `:root`) |
+| Comportamiento (portada, sonido, animaciones) | `assets/js/app.js` |
+| Número de WhatsApp | buscar `573025280632` en `index.html`, `assets/js/app.js` y `.well-known/security.txt` |
+| Correo | buscar `admincomercial@auleaviva.com` en `index.html`, `SECURITY.md` y `.well-known/security.txt` |
 
-### Cambiar textos
-Abre `index.html` y busca el texto que quieras modificar. Está todo en español, fácil de identificar.
+Reglas que la verificación exige (si se rompen, el cambio no pasa):
 
-### Cambiar servicios
-Los 6 servicios están en la sección `<!-- SERVICIOS -->` del archivo `index.html`. Cada uno tiene su título, descripción y características en formato `<article class="servicio-card">`.
+- **Nada de estilos ni scripts dentro del HTML.** Ni `<style>`, ni `style="…"`, ni `<script>` con código, ni `onclick="…"`. Los estilos van en `assets/css/site.css` y el código en `assets/js/`.
+- **Nada de recursos de otros dominios** (tipografías, librerías, imágenes). Todo se sirve desde `auleaviva.com`. La única excepción es la analítica de Cloudflare, que la añade Cloudflare.
+- El JavaScript no usa `innerHTML`, `eval` ni guarda datos en el navegador.
+- Al cambiar `site.css`, `pre.js` o `app.js`, subir el número de `?v=1` en `index.html` (por ejemplo a `?v=2`) para que los visitantes reciban la versión nueva de inmediato.
 
-### Cambiar respuestas del chatbot
-Las respuestas del asistente virtual están en `script.js`, dentro del objeto `knowledge` (sección 8 del archivo). Modifica los textos y guarda los cambios.
+## Publicación
 
-### Cambiar el número de WhatsApp
-Busca `573027465713` en ambos archivos y reemplázalo con el nuevo número (formato internacional, sin + ni espacios).
+El sitio se publica con **GitHub Pages** desde la rama `main` y pasa por **Cloudflare** (DNS, HTTPS, caché y analítica). Al mezclar un cambio en `main`, GitHub Pages lo publica en uno o dos minutos.
 
-### Cambiar el correo
-Busca `contacto@auleaviva.com` en ambos archivos y reemplaza.
+Para probar antes de publicar:
 
----
+```
+python3 scripts/verificar.py
+python3 -m http.server 8000     # y abrir http://localhost:8000
+```
 
-## 🚀 Cómo desplegar cambios
+## Seguridad
 
-1. Edita los archivos localmente
-2. Sube los cambios a GitHub
-3. GitHub Pages actualiza automáticamente en 1-2 minutos
+| Medida | Dónde | Qué evita |
+| --- | --- | --- |
+| Política de seguridad de contenido (CSP) estricta: scripts y estilos solo del propio dominio, sin inline, con Trusted Types | `<meta>` en `index.html` | que un texto o un recurso inyectado ejecute código en la página |
+| Tipografías propias, sin Google Fonts | `assets/fonts` | que un tercero vea quién visita el sitio o pueda alterar lo que se carga |
+| Sin almacenamiento en el navegador: ni cookies propias ni `localStorage` | `assets/js` | que haya datos de visitantes que robar |
+| El formulario de la checklist solo abre WhatsApp; el sitio no recibe ni guarda el correo | `assets/js/app.js` | custodiar datos personales |
+| `security.txt` y `SECURITY.md` | raíz | que alguien que encuentre un fallo no sepa a quién avisar |
+| `scripts/verificar.py` en GitHub Actions | `.github/` | subir secretos, estilos o scripts inline, recursos de terceros o `innerHTML` por descuido |
+| Dependabot para las acciones de GitHub | `.github/dependabot.yml` | que la verificación corra con acciones desactualizadas |
+| `.gitignore` con `.env` y llaves | raíz | versionar secretos sin querer |
 
----
+GitHub Pages no permite definir cabeceras HTTP, por eso la CSP va en una etiqueta `<meta>`. HSTS, `X-Frame-Options`, `X-Content-Type-Options` y `Referrer-Policy` los pone Cloudflare.
 
-## 🎨 Stack técnico
+**Pendientes que no se hacen desde el código** (se configuran en las cuentas):
 
-- HTML5 semántico
-- CSS3 con variables personalizadas
-- JavaScript vanilla (sin frameworks)
-- Three.js (animación 3D del hero)
-- Google Fonts: Antonio, Inter, JetBrains Mono
+- Verificación en dos pasos en la cuenta de GitHub `auleaviva`, en Cloudflare y en el correo.
+- En GitHub: *Settings → Code security* → activar *Secret scanning* y *Push protection*; proteger la rama `main` para que todo cambio entre por pull request con la verificación en verde.
+- En Cloudflare (*Rules → Transform Rules → Modify Response Header*): añadir `Permissions-Policy` y quitar `Access-Control-Allow-Origin: *`, que GitHub Pages envía por defecto.
+- Correo: el dominio ya tiene SPF y DMARC (`p=none`). Confirmar que DKIM está activo en Google Workspace y, tras unas semanas, pasar DMARC a `p=quarantine`.
+- Renovar la fecha `Expires` de `.well-known/security.txt` cada año (la verificación avisa 30 días antes).
 
----
+## Accesibilidad
 
-## 📧 Contacto
+El sitio declara cumplir **WCAG 2.2 nivel AA**. Al cambiar algo, conservar: contraste verificado, foco visible, cada color del semáforo acompañado de icono y texto, y respeto por `prefers-reduced-motion`. El sonido ambiente es opcional y se elige al entrar.
 
-- 🌐 [auleaviva.com](https://auleaviva.com)
-- 📧 contacto@auleaviva.com
-- 💬 WhatsApp: +57 302 746 5713
+## Contacto
 
----
+- Llamadas: 322 920 4851
+- WhatsApp: 302 528 0632
+- Correo: admincomercial@auleaviva.com
 
-© 2026 Aulea Viva · Todos los derechos reservados
+© 2026 Aulea Viva · Una marca de Grupo Empresarial Guerrero Herrera S.A.S.

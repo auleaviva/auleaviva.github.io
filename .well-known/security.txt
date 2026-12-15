@@ -1,0 +1,7 @@
+# Aulea Viva (Grupo Empresarial Guerrero Herrera S.A.S.) — política de divulgación responsable (RFC 9116)
+# Si encuentras una vulnerabilidad en auleaviva.com, escríbenos antes de publicarla.
+Contact: mailto:admincomercial@auleaviva.com
+Contact: https://wa.me/573025280632
+Expires: 2027-12-01T05:00:00.000Z
+Preferred-Languages: es
+Canonical: https://auleaviva.com/.well-known/security.txt
